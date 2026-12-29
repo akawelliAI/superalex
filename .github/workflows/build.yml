@@ -1,0 +1,21 @@
+name: Build Flutter APK
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+      - run: flutter create . --project-name superalex
+      - run: sed -i 's/android:label="superalex"/android:label="SuperAlex"/g' android/app/src/main/AndroidManifest.xml
+      - run: sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/g' android/app/build.gradle.kts || true
+      - run: flutter pub get
+      - run: dart run flutter_launcher_icons
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SuperAlex-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          
